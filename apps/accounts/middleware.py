@@ -17,10 +17,13 @@ class FirebaseSessionMiddleware:
             uid = request.session.get("firebase_uid")
             email = request.session.get("firebase_email")
             auth_time = request.session.get("firebase_auth_time")
+            person_matches = user.is_admin_role or (
+                user.person_id is not None
+                and request.session.get("person_id") == str(user.person_id)
+            )
             valid = (
                 user.is_active
-                and user.person_id is not None
-                and request.session.get("person_id") == str(user.person_id)
+                and person_matches
                 and uid
                 and uid == user.firebase_uid
                 and email == user.email.lower()

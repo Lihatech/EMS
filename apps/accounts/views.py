@@ -95,7 +95,7 @@ def google_login_view(request):
         return JsonResponse({"error": "Your account access changed. Sign in again."}, status=403)
     login(request, user, backend="apps.accounts.backends.FirebaseSessionBackend")
     request.session["firebase_uid"] = claims["sub"]
-    request.session["person_id"] = str(user.person_id)
+    request.session["person_id"] = str(user.person_id) if user.person_id else None
     request.session["firebase_email"] = claims["email"].lower()
     request.session["firebase_auth_time"] = claims["auth_time"]
     next_url = payload.get("next", "")
