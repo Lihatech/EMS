@@ -70,24 +70,20 @@ def google_login_view(request):
 
     # No account creation or email-based fallback here. The central RPC owns binding.
     role = central.get("role")
-    if role not in ("employee", "intern"):
+    if role not in ("admin", "employee", "intern"):
         return JsonResponse(
-            {"error": "A linked employee/intern account is required. Contact your administrator."},
-            status=403,
+            {"error": "A linked EMS account is required. Contact your administrator."}, status=403
         )
     account = get_active_account(claims["sub"])
-    try:
-        same_person = account is not None and UUID(str(account["person_id"])) == UUID(
-            str(central.get("person_id"))
-        )
-    except (ValueError, TypeError, AttributeError):
-        same_person = False
-    if (
-        not same_person
-        or account["role"] != role.upper()
-        or account["email"].lower() != claims["email"].lower()
-    ):
+    if account is None or account["role"] != role.upper() or account["email"].lower() != claims["email"].lower():
         return JsonResponse({"error": "No active, synchronized account is available."}, status=403)
+    if role != "admin":
+        try:
+            same_person = UUID(str(account["person_id"])) == UUID(str(central.get("person_id")))
+        except (ValueError, TypeError, AttributeError):
+            same_person = False
+        if not same_person:
+            return JsonResponse({"error": "No active, synchronized account is available."}, status=403)
     try:
         user = User.objects.get(
             pk=account["id"],

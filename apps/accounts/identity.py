@@ -48,8 +48,11 @@ def get_active_account(firebase_uid: str) -> dict | None:
             SELECT id, person_id, person_code, full_name, email, role
             FROM {table}
             WHERE firebase_uid = %s
-              AND person_id IS NOT NULL
               AND is_active = true
+              AND (
+                person_id IS NOT NULL
+                OR (role = 'ADMIN' AND is_staff = true AND is_superuser = true)
+              )
             """,
             [firebase_uid],
         )
